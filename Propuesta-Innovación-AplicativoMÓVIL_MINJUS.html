@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es" class="">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Ecosistema Digital MINJUSDH 2026</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d61f25",
+                        "background-light": "#f8f6f6",
+                        "background-dark": "#211112",
+                        "accent-blue": "#002d57",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Public Sans', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .dni-gradient { background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%); }
+        .security-pattern {
+            background-image: radial-gradient(circle at 2px 2px, rgba(214, 31, 37, 0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        .executive-container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-top: 8px solid #d61f25;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen">
+    <div id="root"></div>
+
+    <!-- React and Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Shared Components ---
+
+        const BottomNav = ({ active }) => {
+            const navigate = useNavigate();
+            return (
+                <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-50 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+                    <div className="flex max-w-lg mx-auto h-16 items-center">
+                        <button onClick={() => navigate('/home')} className={`flex flex-1 flex-col items-center justify-center gap-1 ${active === 'home' ? 'text-primary' : 'text-slate-400'}`}>
+                            <span className="material-symbols-outlined" style={{fontVariationSettings: active === 'home' ? "'FILL' 1" : "'FILL' 0"}}>home</span>
+                            <span className="text-[10px] font-medium leading-none">Inicio</span>
+                        </button>
+                        <button onClick={() => navigate('/catalog')} className={`flex flex-1 flex-col items-center justify-center gap-1 ${active === 'catalog' ? 'text-primary' : 'text-slate-400'}`}>
+                            <span className="material-symbols-outlined" style={{fontVariationSettings: active === 'catalog' ? "'FILL' 1" : "'FILL' 0"}}>grid_view</span>
+                            <span className="text-[10px] font-medium leading-none">Catálogo</span>
+                        </button>
+                        <button onClick={() => navigate('/interoperability')} className={`flex flex-1 flex-col items-center justify-center gap-1 ${active === 'interop' ? 'text-primary' : 'text-slate-400'}`}>
+                            <span className="material-symbols-outlined" style={{fontVariationSettings: active === 'interop' ? "'FILL' 1" : "'FILL' 0"}}>hub</span>
+                            <span className="text-[10px] font-medium leading-none">Interop</span>
+                        </button>
+                        <button onClick={() => navigate('/identity')} className={`flex flex-1 flex-col items-center justify-center gap-1 ${active === 'identity' ? 'text-primary' : 'text-slate-400'}`}>
+                            <span className="material-symbols-outlined" style={{fontVariationSettings: active === 'identity' ? "'FILL' 1" : "'FILL' 0"}}>badge</span>
+                            <span className="text-[10px] font-medium leading-none">Identidad</span>
+                        </button>
+                    </div>
+                </nav>
+            );
+        };
+
+        const MobileHeader = ({ title, showBack = true, rightIcon = "notifications", onRightClick }) => {
+            const navigate = useNavigate();
+            return (
+                <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 w-full">
+                    <div className="flex items-center p-4 justify-between max-w-lg mx-auto">
+                        {showBack ? (
+                            <button onClick={() => navigate(-1)} className="text-slate-900 dark:text-slate-100 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-full transition-colors">
+                                <span className="material-symbols-outlined">arrow_back</span>
+                            </button>
+                        ) : (
+                            <div className="w-10"></div>
+                        )}
+                        <h1 className="text-lg font-bold leading-tight tracking-tight flex-1 text-center truncate px-2">{title}</h1>
+                        <button onClick={onRightClick} className="text-slate-900 dark:text-slate-100 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-full transition-colors">
+                            <span className="material-symbols-outlined">{rightIcon}</span>
+                        </button>
+                    </div>
+                </header>
+            );
+        };
+
+        // --- Screens ---
+
+        const LandingPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative min-h-screen flex flex-col bg-background-light dark:bg-background-dark font-display">
+                    <header className="w-full px-6 lg:px-20 py-6 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+                        <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-2">
+                                <div className="w-1 bg-primary h-8"></div>
+                                <div className="flex flex-col">
+                                    <span className="text-xs font-bold tracking-widest uppercase opacity-70">Gobierno del Perú</span>
+                                    <span className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-tight">MINJUSDH</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-6">
+                            <span className="hidden md:block text-xs font-medium text-slate-500 uppercase tracking-widest">Plan Estratégico 2026</span>
+                            <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center cursor-pointer" onClick={() => navigate('/strategy')}>
+                                <span className="material-symbols-outlined text-primary">gavel</span>
+                            </div>
+                        </div>
+                    </header>
+                    <main className="flex-1 flex flex-col lg:flex-row items-center justify-center px-6 lg:px-20 py-12 gap-12 lg:gap-20">
+                        <div className="flex-1 max-w-2xl space-y-8 order-2 lg:order-1">
+                            <div className="space-y-4">
+                                <span className="inline-block py-1 px-3 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">Innovación Digital</span>
+                                <h1 className="text-4xl lg:text-6xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
+                                    Propuesta de <span className="text-primary">Modernización</span> Digital: App MINJUSDH 2026
+                                </h1>
+                                <p className="text-xl text-slate-600 dark:text-slate-400 font-light leading-relaxed">
+                                    Una experiencia ciudadana centrada en la accesibilidad, la transparencia y la eficiencia judicial para todos los peruanos.
+                                </p>
+                            </div>
+                            <div className="flex flex-col sm:flex-row gap-4">
+                                <button onClick={() => navigate('/home')} className="px-8 py-4 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/20 hover:brightness-110 transition-all flex items-center justify-center gap-2">
+                                    <span>Iniciar Presentación</span>
+                                    <span className="material-symbols-outlined">arrow_forward</span>
+                                </button>
+                                <button onClick={() => navigate('/executive')} className="px-8 py-4 border-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                                    Documentación Técnica
+                                </button>
+                            </div>
+                        </div>
+                        <div className="flex-1 flex justify-center items-center order-1 lg:order-2">
+                            <div className="relative w-[300px] h-[600px] bg-slate-900 rounded-[3rem] p-3 shadow-2xl border-4 border-slate-800">
+                                <div className="absolute top-0 left-1/2 -translate-x-1/2 h-6 w-32 bg-slate-800 rounded-b-2xl z-20"></div>
+                                <div className="relative w-full h-full rounded-[2.5rem] overflow-hidden bg-white flex flex-col items-center">
+                                    <div className="absolute inset-0 bg-white flex flex-col">
+                                        <div className="h-2 w-full flex">
+                                            <div className="flex-1 bg-red-600"></div>
+                                            <div className="flex-1 bg-white"></div>
+                                            <div className="flex-1 bg-red-600"></div>
+                                        </div>
+                                        <div className="flex-1 flex flex-col items-center justify-center px-8 text-center">
+                                            <div className="mb-8 p-4 rounded-full bg-slate-50 shadow-sm">
+                                                <span className="material-symbols-outlined text-6xl text-red-600" style={{fontVariationSettings: "'FILL' 1"}}>balance</span>
+                                            </div>
+                                            <div className="space-y-2 mb-12">
+                                                <h2 className="text-2xl font-black text-slate-900">MINJUSDH</h2>
+                                                <div className="h-1 w-12 bg-red-600 mx-auto rounded-full"></div>
+                                                <p className="text-sm font-medium text-slate-500 pt-4 italic">"Justicia al alcance de tus manos"</p>
+                                            </div>
+                                            <div className="w-full space-y-4">
+                                                <button onClick={() => navigate('/home')} className="w-full py-4 bg-red-600 text-white rounded-xl font-bold shadow-md">Ingresar</button>
+                                                <button className="w-full py-4 bg-white text-red-600 border border-red-600 rounded-xl font-bold">Crear Cuenta</button>
+                                            </div>
+                                        </div>
+                                        <div className="p-6 text-center">
+                                            <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Ministerio de Justicia y Derechos Humanos</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                    <footer className="w-full px-6 lg:px-20 py-8 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div className="flex items-center gap-4 grayscale opacity-60">
+                            <div className="text-xs font-bold uppercase tracking-tighter">Gobierno del Perú</div>
+                        </div>
+                        <div className="text-[10px] text-slate-400 uppercase font-medium tracking-widest">
+                            © 2024 Ministerio de Justicia y Derechos Humanos - Oficina de Tecnologías de Información
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const StrategyPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="bg-background-light dark:bg-background-dark min-h-screen">
+                    <div className="layout-container flex h-full grow flex-col max-w-[1440px] mx-auto w-full px-6 lg:px-20 py-8">
+                        <header className="flex items-center justify-between border-b border-solid border-primary/10 pb-6 mb-8">
+                            <div className="flex items-center gap-4 cursor-pointer" onClick={() => navigate('/')}>
+                                <div className="size-10 bg-primary text-white flex items-center justify-center rounded-lg">
+                                    <span className="material-symbols-outlined">gavel</span>
+                                </div>
+                                <div>
+                                    <h2 className="text-slate-900 dark:text-slate-100 text-xl font-black uppercase">MINJUSDH</h2>
+                                    <p className="text-primary text-xs font-bold tracking-widest uppercase">Estrategia Nacional de Transformación Digital</p>
+                                </div>
+                            </div>
+                        </header>
+                        <main className="flex-1 flex flex-col justify-center">
+                            <div className="mb-12">
+                                <h1 className="text-slate-900 dark:text-slate-100 text-5xl font-black leading-tight tracking-tight max-w-3xl">
+                                    Pilares Estratégicos y <span className="text-primary">Ecosistema Digital</span>
+                                </h1>
+                                <p className="text-slate-500 dark:text-slate-400 text-xl mt-4 max-w-2xl">
+                                    Visualización del despliegue tecnológico orientado a la modernización de los servicios de justicia para el ciudadano peruano.
+                                </p>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                {[
+                                    { id: 1, title: "Enfoque Ciudadano", desc: "Dashboard centralizado y catálogo de trámites simplificado.", icon: "dashboard", img: "https://lh3.googleusercontent.com/aida-public/AB6AXuCcFULPOiizUdD86EUa70FID3vihmnSfISToaIc2mU3MqrYQPmqaUq3TFBxr_nQZtzTFI1D-sOxP1pox2-i1EhzXhtVHzrSYMKnjGv0kbNicKcwbzFiVXBggG8jTEWT-WPCjXvlhLSyOtTF03Wop_YpCUsi4A61ekxNDyNKUM9b5nwG1TtLSEQqGlOZnagx5wl-0Wu7009w28Fnr-WYehB-SA843JerYaxjF_buMoYs5X5TCfDWp_2Qrx3ckAnPpXGJXKBIKshdz56-", path: "/home" },
+                                    { id: 2, title: "Eficiencia Digital", desc: "Flujos optimizados de asistencia legal y seguimiento real.", icon: "speed", img: "https://lh3.googleusercontent.com/aida-public/AB6AXuDUDKrDlwc0_T2okkjS0elzKUWXTtOpPvBECAVT8CIEdlr8vU41nBBrgfImnMFj0n-XnhtrhJcbzZW4sdEQAF6aqptNsPVsrDeQUvc5TuhvuSBUWdqE0MUpfY0tDKj1Ucy3DSteleZEJ8OV1uvQ0REs7ST2IejU_47WXEL65ZiLDwiQi-4jm7QKFA88BhxjcPPtHn7FCdqJZGNQvoaqf7CKthZYK92TaH1Q8LeI0iyuGY2thg4sLGJmFQ67-7OpuHrac2JliOgq0VCW", path: "/predictive" },
+                                    { id: 3, title: "Transparencia Jurídica", desc: "Notificaciones inteligentes y detalle pormenorizado.", icon: "visibility", img: "https://lh3.googleusercontent.com/aida-public/AB6AXuDDqlr2O4e7B48XClngq-ii7Ogt7kpUa_PQoS7Pip-JUKg_7O-sU8FIo4UVH2atOK49xEJwZVR8iVP_uQ2urgFKDWo1W6e-s-a75m2MOaAZQkmUTNt3tZU16EOnEULGguX_fYKsLuGSGSXlTal0mfeUgWLVfzK6YhehNA-_PIoUVkboo7zfDsVFcP5q-oY-RWbF5mY4vPYXLz_lcUe35UhH0QF8VAw9SGRVadF1KWmYK_PGOmh1mvrpuAo3jyzmMmjrAhv8o9SJXijo", path: "/notifications" },
+                                    { id: 4, title: "Seguridad y Confianza", desc: "Protección de datos y gestión de identidad digital segura.", icon: "security", img: "https://lh3.googleusercontent.com/aida-public/AB6AXuDbhy2hd8DQqGaziMVXn5MQ-fzREnoJvih1xt7NJmyySi0qbgZHN1qHKFOWU9B5P0PuN3-0pJmOxB9Z2k6YrzhPn_f74DAzX96LGnWPXH5rTQSoPb7BvSxl5SkZJsbW3K2xDX4xiCxZDV-D8mmTGIhe-xOUNSfm9s7z2MmenRkhGHUdjXtstoi9QUxquxv5e2hrb8Mo0_oKMcw2raUJJfWRpTd_M1lC51dZiyaRGnzUi7LbXZSJsDFN_CJ8Chj0jL9pFiH6Uy5BODEx", path: "/identity" }
+                                ].map(p => (
+                                    <div key={p.id} onClick={() => navigate(p.path)} className="group cursor-pointer flex flex-col bg-white dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all">
+                                        <div className="relative h-64 overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center p-4">
+                                            <div className="relative w-40 h-full bg-slate-900 rounded-[2rem] border-[4px] border-slate-800 shadow-2xl overflow-hidden">
+                                                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-4 bg-slate-800 rounded-b-xl z-10"></div>
+                                                <div className="w-full h-full bg-cover bg-center" style={{backgroundImage: `url(${p.img})`}}></div>
+                                            </div>
+                                            <div className="absolute top-4 right-4 bg-primary text-white size-8 rounded-full flex items-center justify-center font-bold">{p.id}</div>
+                                        </div>
+                                        <div className="p-6">
+                                            <h3 className="text-slate-900 dark:text-slate-100 text-lg font-bold mb-2">{p.title}</h3>
+                                            <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">{p.desc}</p>
+                                            <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 text-primary font-bold text-xs uppercase">
+                                                <span className="material-symbols-outlined text-sm">{p.icon}</span> Explorar
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="mt-12 flex flex-wrap gap-4">
+                                <div className="flex-1 min-w-[200px] bg-accent-blue text-white rounded-xl p-6 flex flex-col gap-1 border border-white/10">
+                                    <p className="text-white/60 text-xs font-bold uppercase tracking-wider">Impacto Poblacional</p>
+                                    <p className="text-3xl font-black">25M+</p>
+                                    <div className="mt-2 flex items-center gap-1 text-emerald-400 text-sm font-bold">
+                                        <span className="material-symbols-outlined text-sm">trending_up</span> 15% proyectado
+                                    </div>
+                                </div>
+                                <div className="flex-1 min-w-[200px] bg-white dark:bg-slate-900 rounded-xl p-6 flex flex-col gap-1 border border-slate-200 dark:border-slate-800">
+                                    <p className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">Optimización Operativa</p>
+                                    <p className="text-3xl font-black text-slate-900 dark:text-slate-100">40%</p>
+                                    <div className="mt-2 flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-sm font-bold">
+                                        <span className="material-symbols-outlined text-sm">timer</span> Reducción de tiempos
+                                    </div>
+                                </div>
+                            </div>
+                        </main>
+                        <footer className="mt-12 flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-6">
+                            <p className="text-slate-400 text-xs font-medium uppercase">Uso Exclusivo Gabinete Ministerial</p>
+                        </footer>
+                    </div>
+                </div>
+            );
+        };
+
+        const ExecutiveSummary = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="bg-[#f9f9f9] min-h-screen p-5">
+                    <div className="max-w-3xl mx-auto executive-container font-display">
+                        <div className="flex justify-between items-center mb-6">
+                            <button onClick={() => navigate(-1)} className="text-primary flex items-center gap-2 font-bold">
+                                <span className="material-symbols-outlined">arrow_back</span> Volver
+                            </button>
+                            <span className="text-xs font-bold text-slate-400">Propuesta 2026</span>
+                        </div>
+                        <h1 className="text-3xl font-bold text-primary border-b-2 border-slate-100 pb-4 mb-6">Resumen Ejecutivo: Ecosistema Digital MINJUSDH</h1>
+                        <h2 className="text-xl font-bold text-slate-700 border-l-4 border-primary pl-4 my-6">1. Visión Estratégica</h2>
+                        <p className="text-slate-600 leading-relaxed">Transformar la interacción entre el ciudadano y el Ministerio a través de una plataforma unificada. El objetivo es <span className="text-primary font-bold">democratizar el acceso a la justicia</span> y modernizar la gestión pública en el Perú.</p>
+                        <h2 className="text-xl font-bold text-slate-700 border-l-4 border-primary pl-4 my-6">2. Pilares del Proyecto</h2>
+                        <ul className="list-disc pl-5 space-y-2 text-slate-600">
+                            <li><span className="font-bold text-primary">Accesibilidad Universal:</span> Interfaz simplificada y optimizada.</li>
+                            <li><span className="font-bold text-primary">Transparencia Total:</span> Seguimiento en tiempo real de trámites oficiales.</li>
+                            <li><span className="font-bold text-primary">Identidad Digital Segura:</span> Biometría y autenticación de doble factor.</li>
+                        </ul>
+                        <div className="mt-10 pt-6 border-t border-slate-100 text-center italic text-slate-400 text-sm">
+                            Propuesta preparada para el Ministerio de Justicia y Derechos Humanos de Perú - 2026
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const HomePage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-screen w-full flex-col overflow-x-hidden bg-background-light dark:bg-background-dark">
+                    <header className="flex items-center bg-white dark:bg-slate-900 p-4 border-b border-slate-200 dark:border-slate-800 justify-between sticky top-0 z-10">
+                        <div className="text-primary flex size-10 items-center justify-center cursor-pointer">
+                            <span className="material-symbols-outlined text-3xl">menu</span>
+                        </div>
+                        <div className="flex flex-col items-center">
+                            <h1 className="text-primary text-xl font-bold leading-tight tracking-tight">MINJUSDH</h1>
+                            <p className="text-[10px] uppercase tracking-widest font-semibold text-slate-500 dark:text-slate-400">Enfoque Ciudadano</p>
+                        </div>
+                        <div className="flex size-10 items-center justify-end cursor-pointer" onClick={() => navigate('/notifications')}>
+                            <div className="relative">
+                                <span className="material-symbols-outlined text-slate-600 dark:text-slate-300">notifications</span>
+                                <span className="absolute top-0 right-0 block h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-white dark:ring-slate-900"></span>
+                            </div>
+                        </div>
+                    </header>
+                    <main className="flex-1 overflow-y-auto pb-24 max-w-lg mx-auto w-full">
+                        <section className="p-6 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
+                            <div className="flex items-center gap-5">
+                                <div className="relative">
+                                    <div className="bg-primary/10 rounded-full p-1 border-2 border-primary/20">
+                                        <img alt="User avatar" className="size-20 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVY5VoREeLzbyhB-RW17_T_zi71KZgyT-be8tSf87EU1Md6xrHXugyTRdc1dJIXcn7P0VbV-KyJxWIizN3ZWxFU-N-L9eNgnut2D_NGqOWXr8w0nr_BFwmt5D4N96z2c7Y92qdF0GjViGzta7CieSWpUr52uhcVPknxnw7W5Qyz3fVPbGz60duJb9Ofo_DmXckd8LSOF9rHBL3NJNCE_qGOe0zrhXxrwUq80igT6M5AtxPKqRaNMu6CyaRPsY7zQ2Ml7gzGxp2fu6t"/>
+                                    </div>
+                                    <div className="absolute bottom-0 right-0 bg-green-500 size-4 rounded-full border-2 border-white dark:border-slate-900"></div>
+                                </div>
+                                <div className="flex flex-col">
+                                    <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">¡Hola, bienvenido!</p>
+                                    <h2 className="text-slate-900 dark:text-slate-100 text-2xl font-bold leading-tight">Juan Pérez</h2>
+                                    <div className="flex items-center gap-1 mt-1 text-slate-500 dark:text-slate-400">
+                                        <span className="material-symbols-outlined text-xs">location_on</span>
+                                        <p className="text-xs font-normal">Sede Central, Lima</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        <div className="px-4 mt-6">
+                            <div onClick={() => navigate('/predictive')} className="bg-primary/5 dark:bg-primary/10 border-l-4 border-primary p-4 rounded-lg flex items-center justify-between cursor-pointer hover:bg-primary/10 transition-all">
+                                <div className="flex items-center gap-3">
+                                    <span className="material-symbols-outlined text-primary">info</span>
+                                    <div>
+                                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100">Cita próxima</p>
+                                        <p className="text-xs text-slate-600 dark:text-slate-400">Asistencia legal: Mañana 10:00 AM</p>
+                                    </div>
+                                </div>
+                                <span className="material-symbols-outlined text-slate-400 text-sm">chevron_right</span>
+                            </div>
+                        </div>
+                        <section className="px-4 mt-8">
+                            <h3 className="text-slate-900 dark:text-slate-100 text-lg font-bold mb-4 px-1">Accesos Rápidos</h3>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div onClick={() => navigate('/support')} className="group relative overflow-hidden bg-white dark:bg-slate-900 rounded-xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 transition-all active:scale-95 cursor-pointer">
+                                    <div className="bg-primary/10 dark:bg-primary/20 size-12 rounded-lg flex items-center justify-center mb-4">
+                                        <span className="material-symbols-outlined text-primary text-3xl">support_agent</span>
+                                    </div>
+                                    <h4 className="text-slate-900 dark:text-slate-100 font-bold text-sm leading-tight">Asesoría</h4>
+                                    <p className="text-slate-500 dark:text-slate-400 text-[11px] mt-1 leading-relaxed">Consultas gratuitas en línea.</p>
+                                </div>
+                                <div onClick={() => navigate('/predictive')} className="group relative overflow-hidden bg-white dark:bg-slate-900 rounded-xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 transition-all active:scale-95 cursor-pointer">
+                                    <div className="bg-primary/10 dark:bg-primary/20 size-12 rounded-lg flex items-center justify-center mb-4">
+                                        <span className="material-symbols-outlined text-primary text-3xl">description</span>
+                                    </div>
+                                    <h4 className="text-slate-900 dark:text-slate-100 font-bold text-sm leading-tight">Mis Trámites</h4>
+                                    <p className="text-slate-500 dark:text-slate-400 text-[11px] mt-1 leading-relaxed">Seguimiento de expedientes.</p>
+                                </div>
+                                <div onClick={() => navigate('/notifications')} className="group relative overflow-hidden bg-white dark:bg-slate-900 rounded-xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 transition-all active:scale-95 cursor-pointer">
+                                    <div className="bg-primary/10 dark:bg-primary/20 size-12 rounded-lg flex items-center justify-center mb-4">
+                                        <span className="material-symbols-outlined text-primary text-3xl">notifications_active</span>
+                                    </div>
+                                    <h4 className="text-slate-900 dark:text-slate-100 font-bold text-sm leading-tight">Notificaciones</h4>
+                                    <p className="text-slate-500 dark:text-slate-400 text-[11px] mt-1 leading-relaxed">Alertas de procesos.</p>
+                                </div>
+                                <div onClick={() => navigate('/interoperability')} className="group relative overflow-hidden bg-white dark:bg-slate-900 rounded-xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 transition-all active:scale-95 cursor-pointer">
+                                    <div className="bg-primary/10 dark:bg-primary/20 size-12 rounded-lg flex items-center justify-center mb-4">
+                                        <span className="material-symbols-outlined text-primary text-3xl">handshake</span>
+                                    </div>
+                                    <h4 className="text-slate-900 dark:text-slate-100 font-bold text-sm leading-tight">Interoperabilidad</h4>
+                                    <p className="text-slate-500 dark:text-slate-400 text-[11px] mt-1 leading-relaxed">Conexión con otras entidades.</p>
+                                </div>
+                            </div>
+                        </section>
+                        <section className="px-4 mt-8 pb-10">
+                            <div className="bg-primary text-white rounded-xl p-6 shadow-lg relative overflow-hidden">
+                                <div className="relative z-10 w-2/3">
+                                    <h4 className="text-xl font-bold mb-2">Manual del Ciudadano</h4>
+                                    <p className="text-white/80 text-xs mb-4">Conoce tus derechos con nuestra guía interactiva 2024.</p>
+                                    <button className="bg-white text-primary px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider">Descargar PDF</button>
+                                </div>
+                                <div className="absolute right-[-10px] bottom-[-20px] opacity-20">
+                                    <span className="material-symbols-outlined text-[140px]">menu_book</span>
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+                    <BottomNav active="home" />
+                </div>
+            );
+        };
+
+        const CatalogPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="bg-background-light dark:bg-background-dark min-h-screen">
+                    <MobileHeader title="Catálogo de Servicios" />
+                    <main className="max-w-lg mx-auto pb-24">
+                        <div className="px-4 py-4 space-y-4">
+                            <label className="relative flex items-center w-full">
+                                <span className="material-symbols-outlined absolute left-4 text-slate-400">search</span>
+                                <input className="form-input w-full rounded-xl border-none bg-white dark:bg-slate-800 shadow-sm focus:ring-2 focus:ring-primary/50 h-12 pl-12 pr-4 text-base placeholder:text-slate-400" placeholder="Buscar servicios..." type="text"/>
+                            </label>
+                            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                                <button className="flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-white dark:bg-slate-800 px-4 shadow-sm border border-slate-100 dark:border-slate-700">
+                                    <span className="text-sm font-medium">Todos</span>
+                                    <span className="material-symbols-outlined text-sm">expand_more</span>
+                                </button>
+                                <button className="flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-white dark:bg-slate-800 px-4 shadow-sm border border-slate-100 dark:border-slate-700">
+                                    <span className="text-sm font-medium">Recientes</span>
+                                    <span className="material-symbols-outlined text-sm">expand_more</span>
+                                </button>
+                                <button className="flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-white dark:bg-slate-800 px-4 shadow-sm border border-slate-100 dark:border-slate-700">
+                                    <span className="text-sm font-medium">Filtros</span>
+                                    <span className="material-symbols-outlined text-sm">tune</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div className="px-4 mb-4">
+                            <div className="flex border-b border-slate-200 dark:border-slate-800">
+                                <button className="flex-1 flex flex-col items-center justify-center border-b-2 border-primary pb-3 pt-2">
+                                    <span className="text-sm font-bold text-primary">Públicos</span>
+                                </button>
+                                <button className="flex-1 flex flex-col items-center justify-center border-b-2 border-transparent pb-3 pt-2 text-slate-500 dark:text-slate-400">
+                                    <span className="text-sm font-bold">Administrativos</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div className="px-4 space-y-3">
+                            {[
+                                { title: "Prestacionales de apoyo", count: 29, icon: "support_agent", desc: "Servicios directos al ciudadano" },
+                                { title: "Fortalecimiento de capacidades", count: 22, icon: "school", desc: "Capacitaciones y talleres" },
+                                { title: "No prestacionales", count: 53, icon: "description", desc: "Gestión documental y otros" },
+                                { title: "Regulación/supervisión", count: 7, icon: "policy", desc: "Control y vigilancia" }
+                            ].map((s, i) => (
+                                <div key={i} className="bg-white dark:bg-slate-900 rounded-xl p-4 shadow-sm flex items-center justify-between border border-white dark:border-slate-800 hover:border-primary/20 transition-all cursor-pointer">
+                                    <div className="flex items-center gap-4">
+                                        <div className="bg-primary/10 p-2.5 rounded-lg">
+                                            <span className="material-symbols-outlined text-primary">{s.icon}</span>
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-slate-800 dark:text-slate-100 leading-tight">{s.title}</p>
+                                            <p className="text-xs text-slate-500 mt-1">{s.desc}</p>
+                                        </div>
+                                    </div>
+                                    <div className="bg-primary text-white text-xs font-bold px-2 py-1 rounded-full min-w-[28px] text-center">{s.count}</div>
+                                </div>
+                            ))}
+                        </div>
+                    </main>
+                    <BottomNav active="catalog" />
+                </div>
+            );
+        };
+
+        const NotificationsPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-screen w-full max-w-md mx-auto flex-col bg-white dark:bg-background-dark overflow-x-hidden">
+                    <div className="flex flex-col bg-primary px-4 pt-4 pb-2 text-white">
+                        <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
+                                <div className="bg-white p-1 rounded">
+                                    <div className="w-8 h-8 bg-primary flex items-center justify-center rounded-sm">
+                                        <span className="material-symbols-outlined text-white text-xl">balance</span>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col">
+                                    <p className="text-[10px] font-bold uppercase leading-none opacity-90">Ministerio</p>
+                                    <p className="text-[10px] font-bold uppercase leading-none">de Justicia y DDHH</p>
+                                </div>
+                            </div>
+                            <span className="material-symbols-outlined text-2xl">account_circle</span>
+                        </div>
+                    </div>
+                    <div className="flex items-center bg-white dark:bg-background-dark p-4 border-b border-slate-100 dark:border-slate-800">
+                        <button onClick={() => navigate(-1)} className="text-slate-900 dark:text-slate-100 flex size-10 items-center justify-center">
+                            <span className="material-symbols-outlined">arrow_back</span>
+                        </button>
+                        <h2 className="text-slate-900 dark:text-slate-100 text-xl font-bold leading-tight flex-1 text-center pr-10">Notificaciones</h2>
+                    </div>
+                    <div className="sticky top-0 z-10 bg-white dark:bg-background-dark border-b border-slate-100 dark:border-slate-800">
+                        <div className="flex px-4 gap-8">
+                            <a className="flex flex-col items-center justify-center border-b-[3px] border-primary text-primary pb-3 pt-4" href="#"><p className="text-sm font-bold">Todas</p></a>
+                            <a className="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-slate-400 pb-3 pt-4 hover:text-primary" href="#"><p className="text-sm font-medium">No leídas</p></a>
+                            <a className="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-slate-400 pb-3 pt-4 hover:text-primary" href="#"><p className="text-sm font-medium">Urgentes</p></a>
+                        </div>
+                    </div>
+                    <div className="flex flex-col flex-1 divide-y divide-slate-50 dark:divide-slate-800">
+                        <div className="flex gap-4 bg-primary/5 dark:bg-primary/10 px-4 py-5 border-l-4 border-primary">
+                            <div className="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-12"><span className="material-symbols-outlined">description</span></div>
+                            <div className="flex flex-1 flex-col">
+                                <div className="flex justify-between items-start mb-1">
+                                    <p className="text-slate-900 dark:text-slate-100 text-base font-bold">Exp. 00124-2024</p>
+                                    <span className="text-[10px] font-bold text-primary uppercase bg-primary/10 px-1.5 py-0.5 rounded">Urgente</span>
+                                </div>
+                                <p className="text-slate-700 dark:text-slate-300 text-sm font-medium">Notificación de audiencia</p>
+                                <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">15 Oct 2023 - 09:00 AM</p>
+                            </div>
+                            <div className="size-2.5 rounded-full bg-primary shadow-[0_0_8px_rgba(214,31,37,0.5)]"></div>
+                        </div>
+                        <div className="flex gap-4 px-4 py-5 opacity-75">
+                            <div className="text-slate-400 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 shrink-0 size-12"><span className="material-symbols-outlined">drafts</span></div>
+                            <div className="flex flex-1 flex-col">
+                                <p className="text-slate-600 dark:text-slate-400 text-base font-medium">Exp. 00451-2023</p>
+                                <p className="text-slate-500 dark:text-slate-500 text-sm">Resolución directoral nro 023</p>
+                                <p className="text-slate-400 dark:text-slate-600 text-xs mt-1">10 Oct 2023 - 11:20 AM</p>
+                            </div>
+                        </div>
+                    </div>
+                    <BottomNav active="notifications" />
+                </div>
+            );
+        };
+
+        const SupportPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-screen max-w-md mx-auto flex-col bg-white dark:bg-background-dark overflow-hidden shadow-2xl">
+                    <div className="flex items-center bg-white dark:bg-background-dark p-4 border-b border-slate-200 dark:border-slate-800 justify-between">
+                        <button onClick={() => navigate(-1)} className="text-slate-900 dark:text-slate-100 flex size-10 shrink-0 items-center justify-center">
+                            <span className="material-symbols-outlined">arrow_back</span>
+                        </button>
+                        <div className="flex-1 px-3">
+                            <h2 className="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight">Soporte Técnico</h2>
+                            <div className="flex items-center gap-1.5">
+                                <span className="size-2 bg-green-500 rounded-full"></span>
+                                <span className="text-slate-500 dark:text-slate-400 text-xs font-medium">Agente en línea</span>
+                            </div>
+                        </div>
+                        <span className="material-symbols-outlined text-slate-400">more_vert</span>
+                    </div>
+                    <div className="flex-1 overflow-y-auto p-4 space-y-6">
+                        <h4 className="text-slate-400 text-xs font-bold uppercase tracking-widest text-center py-2">Hoy</h4>
+                        <div className="flex items-end gap-3">
+                            <div className="bg-primary/10 flex items-center justify-center rounded-full size-10 shrink-0 border border-primary/20 overflow-hidden">
+                                <img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBW_s2jAC5qLp6TEtx9QLG-A7TmUprhcPMSFXBMDIo-Drw_VvCfB9Zau554JyFN2cp2tC-lPB6IvtncdS42ZpPW3R4Colz0y0kR6cLbWrTkG26AuoP1Kih74QIeupYB2N7Ito4pe8WNgL-Opp-1Qq6nkSBPmxS3rbHmsU2z8b_sICU2tFst0F-2Woxk-gH4Xc0ulhuCRnHF7NEK7NMlSDclLGJm1TKLdYzODB34zSdXSYXJr31Id_50MqajrWmSDebe_r7OFcjo9qce"/>
+                            </div>
+                            <div className="flex flex-1 flex-col gap-1 items-start">
+                                <p className="text-slate-500 text-[11px] font-semibold uppercase tracking-wider ml-1">Agente MINJUSDH</p>
+                                <div className="text-sm rounded-2xl rounded-bl-none px-4 py-3 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 max-w-[85%]">
+                                    ¡Hola! Bienvenido al servicio de soporte técnico de MINJUSDH. ¿En qué podemos ayudarte hoy?
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex items-end gap-3 justify-end">
+                            <div className="flex flex-1 flex-col gap-1 items-end">
+                                <div className="text-sm rounded-2xl rounded-br-none px-4 py-3 bg-primary text-white shadow-md shadow-primary/20 max-w-[85%]">
+                                    Hola, quisiera saber por qué mi trámite de conciliación sigue en estado pendiente.
+                                </div>
+                                <span className="text-[10px] text-slate-400 mt-1 mr-1">10:45 AM • Leído</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="p-4 bg-white dark:bg-background-dark border-t border-slate-200 dark:border-slate-800">
+                        <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 rounded-full px-4 py-2">
+                            <span className="material-symbols-outlined text-slate-500">add_circle</span>
+                            <input className="flex-1 bg-transparent border-none focus:ring-0 text-sm" placeholder="Escribe un mensaje..." type="text"/>
+                            <button className="bg-primary text-white rounded-full p-2 flex items-center justify-center">
+                                <span className="material-symbols-outlined text-xl">send</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const IdentityPage = () => {
+            return (
+                <div className="relative flex h-screen w-full flex-col overflow-x-hidden security-pattern bg-background-light dark:bg-background-dark">
+                    <MobileHeader title="Centro de Identidad Digital" showBack={true} rightIcon="verified_user" />
+                    <div className="flex-1 overflow-y-auto pb-24 max-w-lg mx-auto w-full">
+                        <div className="px-4 pt-6">
+                            <div className="flex items-center justify-between mb-3">
+                                <h3 className="text-slate-900 dark:text-slate-100 text-sm font-bold uppercase tracking-wider">DNI Electrónico</h3>
+                                <span className="flex items-center gap-1 text-[11px] font-semibold text-green-600 bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded-full">
+                                    <span className="material-symbols-outlined text-xs">check_circle</span> VIGENTE
+                                </span>
+                            </div>
+                            <div className="relative overflow-hidden rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 aspect-[1.6/1] w-full dni-gradient p-5 flex flex-col justify-between">
+                                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16"></div>
+                                <div className="flex justify-between items-start z-10">
+                                    <div className="flex flex-col">
+                                        <p className="text-[10px] font-bold text-primary tracking-tighter uppercase">República del Perú</p>
+                                        <p className="text-[14px] font-bold text-slate-800 tracking-tight">DNI electrónico</p>
+                                    </div>
+                                    <div className="w-10 h-10 bg-white rounded-md border border-slate-200 flex items-center justify-center p-1">
+                                        <div className="w-full h-full bg-slate-100 rounded-sm" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuCYDB2YzuwszyUABlwhQGx-vES716PdLsd6mF_9D6Xf-AjtPXtadOQTpAaRVgIgXIiN9Yjzs8qEF_2rOh1SV3lxQhFoYms03BydsHG_cG904-3eEGRUJ1R87_UocI8f0DfoK4mXMvbVl-dXIMvT6-7jWnwxXlHDUAa_u9iJ877gLxD1G1oCApEHZueQ4t1hPFlKWl9JufQ4PITw71CyQst5QMWKADH3E_U-PSUvw9L583kJnIuDP3MADm0zGkS6_AOK8vcr9iF9zQVz')"}}></div>
+                                    </div>
+                                </div>
+                                <div className="flex gap-4 items-center z-10">
+                                    <div className="w-20 h-28 bg-slate-200 rounded-lg overflow-hidden border border-slate-300">
+                                        <div className="w-full h-full bg-cover bg-center" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuCDoXijqlxtu2LJ2n8e9xn18_0d4s1uLueiHhRzbrkDa-vPjQZjTaSTTGxVIuNj8uP2y6NXA4ya6tAlOKe9uFFccVbUrDTh0nM5mOwvaDO1WsLEHFgbQ0ANiLFd6nkJfjDm5r4WdQyMvn9Lmpbw6687Toc11hAq06Q5_too30rro__sFupcRk8pd6Xle7mj-MfAY9Q0uFfQV-JVyBYIFC7nwv7Z1TSxvS1LtufXQz5PLCzyIFOetOB3tqw4cFwRtVWvMwFgXY1iy_kX')"}}></div>
+                                    </div>
+                                    <div className="flex flex-col gap-1">
+                                        <p className="text-[10px] text-slate-500 uppercase">Apellidos y Nombres</p>
+                                        <p className="text-sm font-bold text-slate-900">GARCIA HERNANDEZ, LUIS ALBERTO</p>
+                                        <p className="text-[10px] text-slate-500 uppercase mt-1">DNI No.</p>
+                                        <p className="text-lg font-mono font-bold text-primary">72458901</p>
+                                    </div>
+                                </div>
+                                <div className="flex justify-between items-end z-10">
+                                    <button className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-xs font-bold shadow-lg shadow-primary/30">
+                                        <span className="material-symbols-outlined text-sm">qr_code_2</span> VER QR
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="px-4 mt-8">
+                            <h3 className="text-slate-900 dark:text-slate-100 text-sm font-bold uppercase tracking-wider mb-4">Seguridad Biométrica</h3>
+                            <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
+                                <div className="flex items-center gap-3">
+                                    <div className="size-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                                        <span className="material-symbols-outlined text-primary">face</span>
+                                    </div>
+                                    <div>
+                                        <p className="font-bold text-sm">FaceID</p>
+                                        <p className="text-xs text-slate-500">Activo</p>
+                                    </div>
+                                </div>
+                                <div className="w-12 h-6 bg-primary rounded-full relative flex items-center px-1">
+                                    <div className="size-4 bg-white rounded-full absolute right-1 shadow-sm"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <BottomNav active="identity" />
+                </div>
+            );
+        };
+
+        const InteroperabilityPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex h-screen w-full max-w-md mx-auto flex-col bg-background-light dark:bg-background-dark overflow-x-hidden">
+                    <MobileHeader title="Interoperabilidad" />
+                    <div className="flex p-4">
+                        <div className="flex w-full flex-col gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+                            <div className="flex gap-4 items-center">
+                                <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-16 w-16 border-2 border-primary" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuALj4mojuG133ceh2jHtnajSI1AHoX4jDmZt7zntRBEJcCORsJZ5pubzqFP4LwBPgn5WPcC4YFBd4I7GAPcCeuwNnudja6887T651HIuujz_kHrKWpfzWhSjWnQDCqd11wG-ovjY9XfaaM4SScLB7lrYS-9F2gAbhM2zRan75cWApWDxEXBmSGREBRJ7PnE_R8n1XhfCUnXghkvuvO2exxH0vMf7NCqMMStHXEejSv4cQj4pXo73mvflWAAT2FDKvy0NCXdj1fcz-xL")'}}></div>
+                                <div className="flex flex-col justify-center">
+                                    <p className="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight">Juan Pérez García</p>
+                                    <p className="text-slate-500 text-sm">DNI: 12345678</p>
+                                    <div className="flex items-center gap-1 mt-1">
+                                        <span className="size-2 rounded-full bg-green-500"></span>
+                                        <p className="text-green-600 text-xs font-semibold uppercase">Ciudadano Activo</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <main className="flex-1 overflow-y-auto pb-24">
+                        <div className="px-4 pt-4 flex justify-between items-end">
+                            <h2 className="text-slate-900 dark:text-slate-100 text-xl font-bold leading-tight">Servicios Conectados</h2>
+                            <button className="text-primary text-sm font-bold flex items-center gap-1">
+                                <span className="material-symbols-outlined text-sm">sync</span> Sincronizar
+                            </button>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 p-4">
+                            {[
+                                { name: "RENIEC", icon: "badge", status: "Sincronizado: hace 5 min", color: "text-green-600", active: true },
+                                { name: "SUNARP", icon: "account_balance", status: "Sincronizado: hoy 08:30", color: "text-green-600", active: true },
+                                { name: "Poder Judicial", icon: "gavel", status: "Acción requerida: Vincular", color: "text-amber-600", active: false }
+                            ].map((s, i) => (
+                                <div key={i} className="flex items-center gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                                    <div className={`bg-primary/10 flex items-center justify-center rounded-lg h-12 w-12 shrink-0 ${!s.active ? 'bg-slate-100 dark:bg-slate-800' : ''}`}>
+                                        <span className={`material-symbols-outlined ${s.active ? 'text-primary' : 'text-slate-500'}`}>{s.icon}</span>
+                                    </div>
+                                    <div className="flex flex-col flex-1">
+                                        <h3 className="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight">{s.name}</h3>
+                                        <p className={`${s.color} text-xs font-medium flex items-center gap-1`}>
+                                            <span className="material-symbols-outlined text-[14px]">{s.active ? 'check_circle' : 'pending'}</span> {s.status}
+                                        </p>
+                                    </div>
+                                    {!s.active && <button className="bg-primary text-white px-3 py-1 rounded-full text-xs font-bold">Vincular</button>}
+                                </div>
+                            ))}
+                        </div>
+                        <div className="px-4 py-2">
+                            <h2 className="text-slate-900 dark:text-slate-100 text-lg font-bold mb-3">Información Compartida</h2>
+                            <div className="bg-slate-100 dark:bg-slate-800/50 rounded-xl p-4 space-y-4">
+                                <div className="flex justify-between items-start">
+                                    <div className="flex gap-3">
+                                        <span className="material-symbols-outlined text-primary mt-1">description</span>
+                                        <div>
+                                            <p className="text-sm font-semibold">Expediente N° 00452-2023</p>
+                                            <p className="text-slate-500 text-xs">Procedimiento de Conciliación</p>
+                                        </div>
+                                    </div>
+                                    <span className="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded font-bold">COMPARTIENDO</span>
+                                </div>
+                                <div className="border-t border-slate-200 dark:border-slate-700 pt-3">
+                                    <div className="flex flex-wrap gap-2">
+                                        <span className="bg-white dark:bg-slate-900 border border-slate-200 px-2 py-1 rounded text-xs">Identidad Digital</span>
+                                        <span className="bg-white dark:bg-slate-900 border border-slate-200 px-2 py-1 rounded text-xs">Propiedades</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                    <BottomNav active="interop" />
+                </div>
+            );
+        };
+
+        const PredictivePage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="relative flex min-h-screen w-full max-w-md mx-auto flex-col bg-background-light dark:bg-background-dark">
+                    <MobileHeader title="Justicia Predictiva" onRightClick={() => navigate('/notifications')} />
+                    <main className="flex-1 pb-24">
+                        <div className="p-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+                            <div className="flex items-center justify-between mb-2">
+                                <h2 className="text-xl font-bold">Expediente #2024-089-L</h2>
+                                <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded">PRIORIDAD ALTA</span>
+                            </div>
+                            <p className="text-slate-600 dark:text-slate-400 text-sm mb-4">Materia: Civil - Restitución de Propiedad</p>
+                            <div className="flex flex-col gap-2">
+                                <div className="flex justify-between items-end">
+                                    <span className="text-sm font-semibold">Progreso Estimado</span>
+                                    <span className="text-lg font-bold text-primary">65%</span>
+                                </div>
+                                <div className="w-full bg-slate-200 dark:bg-slate-700 h-3 rounded-full overflow-hidden">
+                                    <div className="bg-primary h-full rounded-full" style={{width: '65%'}}></div>
+                                </div>
+                                <div className="flex items-center gap-2 mt-1">
+                                    <span className="material-symbols-outlined text-primary text-sm">psychology</span>
+                                    <p className="text-xs font-medium text-slate-500 italic">IA: Resolución probable en 45 días.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="px-4 py-6">
+                            <h3 className="text-base font-bold mb-4 flex items-center gap-2">
+                                <span className="material-symbols-outlined text-primary">timeline</span> Línea de Tiempo
+                            </h3>
+                            <div className="relative space-y-0">
+                                <div className="grid grid-cols-[40px_1fr] gap-x-4">
+                                    <div className="flex flex-col items-center">
+                                        <div className="z-10 flex size-8 items-center justify-center rounded-full bg-primary text-white"><span className="material-symbols-outlined text-[18px]">check</span></div>
+                                        <div className="w-[2px] h-full bg-primary/30"></div>
+                                    </div>
+                                    <div className="pb-8">
+                                        <p className="text-sm font-bold">Demanda Admitida</p>
+                                        <p className="text-xs text-slate-500">12 de Octubre, 2024</p>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-[40px_1fr] gap-x-4">
+                                    <div className="flex flex-col items-center">
+                                        <div className="z-10 flex size-8 items-center justify-center rounded-full border-2 border-primary bg-white dark:bg-slate-900 text-primary"><span className="material-symbols-outlined text-[18px]">pending</span></div>
+                                    </div>
+                                    <div className="pb-8">
+                                        <p className="text-sm font-bold text-primary">Audiencia de Pruebas</p>
+                                        <p className="text-xs text-slate-500">En curso - Programada 05 Nov</p>
+                                        <div className="mt-3 p-3 bg-primary/5 rounded-lg border border-primary/20">
+                                            <p className="text-xs font-bold text-primary uppercase">Sugerencia IA</p>
+                                            <p className="text-xs text-slate-700 dark:text-slate-300 mt-1">Prepare documentos originales de propiedad.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="px-4">
+                            <div className="bg-slate-900 text-white p-4 rounded-xl shadow-lg">
+                                <h4 className="text-sm font-bold mb-4 flex items-center gap-2">
+                                    <span className="material-symbols-outlined text-primary">gavel</span> Defensa Pública
+                                </h4>
+                                <div className="flex items-center gap-4">
+                                    <div className="size-14 rounded-full bg-slate-700 overflow-hidden border-2 border-primary/50">
+                                        <img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMqemeA1lnoi2v0BkXZyrw9LhYly5u7z7-tFyYwSI5cJA9tmMRteSFLHPpve6NUQzKI2uoDkYhjQ8KX4ty166wwYYRD807Q6inquu79KSfR-uWYcY9_DvBqStlJNyprVmF6TJniiUOn2xXqLEKJC0-US7b4b4jHAOQ_qfe8zEdFqpxrmyhpJ-jKzXOi-928PI01QcDxGDBXdZnRbs6CZTrNyfYeKpvkgdWNzzost6TAlGUPgL5TIYFEhFPLkwTI7OTXbaygp6r844e"/>
+                                    </div>
+                                    <div className="flex-1">
+                                        <p className="font-bold">Dr. Alberto Ruiz</p>
+                                        <p className="text-xs text-slate-400">Especialista Civil</p>
+                                    </div>
+                                    <button className="size-10 rounded-full bg-primary flex items-center justify-center"><span className="material-symbols-outlined">call</span></button>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                    <BottomNav active="home" />
+                </div>
+            );
+        };
+
+        // --- Main App Component ---
+
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <Routes>
+                        <Route path="/" element={<LandingPage />} />
+                        <Route path="/strategy" element={<StrategyPage />} />
+                        <Route path="/executive" element={<ExecutiveSummary />} />
+                        <Route path="/home" element={<HomePage />} />
+                        <Route path="/catalog" element={<CatalogPage />} />
+                        <Route path="/notifications" element={<NotificationsPage />} />
+                        <Route path="/support" element={<SupportPage />} />
+                        <Route path="/identity" element={<IdentityPage />} />
+                        <Route path="/interoperability" element={<InteroperabilityPage />} />
+                        <Route path="/predictive" element={<PredictivePage />} />
+                    </Routes>
+                </MemoryRouter>
+            );
+        };
+
+        const container = document.getElementById('root');
+        const root = createRoot(container);
+        root.render(<App />);
+
+    </script>
+</body>
+</html>
